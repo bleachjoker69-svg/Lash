@@ -2,161 +2,112 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>美睫客戶紀錄表 完整版</title>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/....../dist/tailwind.min.css" rel="stylesheet">
     <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        lashPink: '#F6E6E8',
-                        lashDarkPink: '#D2B4B8',
-                        lashText: '#4A4A4A',
-                        lashLight: '#FBF8F8'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #F8F5F5;
-            color: #4A4A4A;
-            -webkit-tap-highlight-color: transparent;
-        }
-        input, select, textarea {
-            font-size: 14px !important;
-        }
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/....../css/all.min.css">
 </head>
-<body class="pb-28 select-none">
-
-    <!-- 頂部標題與導覽 -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-lashPink/60">
-        <div class="flex items-center justify-center px-4 h-12 relative">
-            <h1 class="text-sm font-semibold tracking-wider text-gray-700">美睫客戶紀錄表</h1>
-        </div>
-
-        <!-- 主要頁籤 -->
-        <div class="flex px-4 py-2 gap-3 bg-white border-t border-gray-100">
-            <button onclick="switchTab('add')" id="btn-tab-add" class="flex-1 bg-lashPink/40 text-gray-700 font-medium py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-sm border border-lashPink/60">
-                <i class="fa-solid fa-plus text-[10px]"></i> 新增紀錄
-            </button>
-            <button onclick="switchTab('history')" id="btn-tab-history" class="flex-1 bg-gray-100 text-gray-500 font-medium py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition border border-transparent">
-                <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> 歷史紀錄
-            </button>
-        </div>
-    </header>
-
-    <!-- 內容主體 -->
-    <main class="max-w-md mx-auto p-4 space-y-4">
-
-        <!-- ================= 頁籤 1：新增紀錄表單 ================= -->
-        <div id="panel-add" class="space-y-4">
-            
-            <!-- 基本資訊 -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-lashPink/40 space-y-3">
-                <div class="flex items-center gap-2 border-b border-lashPink/40 pb-2">
-                    <div class="w-1.5 h-4 bg-lashDarkPink rounded-full"></div>
-                    <h2 class="text-xs font-bold text-gray-700 tracking-wider">基本資訊</h2>
+<body class="bg-pink-50 text-gray-800 font-sans">
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col">
+        <!-- 標題 -->
+        <header class="bg-pink-400 text-white p-4 text-center font-bold text-lg shadow">
+            <i class="fas fa-spa mr-2"></i>美睫客戶紀錄表
+        </header>
+        <!-- 表單區 -->
+        <div class="p-4 flex-grow">
+            <form id="clientForm" class="space-y-3">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600">客戶姓名</label>
+                    <input type="text" id="name" required class="w-full mt-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400">
                 </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">日期</label>
-                        <input type="date" id="input-date" onchange="updateDefaultNextDate()" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">嫁接時間 (開始)</label>
-                        <input type="time" id="input-starttime" value="12:38" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                    </div>
-                    <div class="relative">
-                        <label class="block text-[11px] text-gray-400 mb-1">客戶姓名 (可搜尋舊客)</label>
-                        <input type="text" id="input-name" placeholder="輸入姓名自動代入" oninput="filterCustomerSuggestions(this.value)" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                        <!-- 舊客自動完成下拉選單 -->
-                        <div id="customer-suggestions" class="absolute left-0 right-0 top-16 bg-white border border-lashPink/60 rounded-xl shadow-lg z-30 hidden max-h-40 overflow-y-auto"></div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">Line ID / 電話</label>
-                        <input type="text" id="input-phone" placeholder="請輸入 Line ID 或電話" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                    </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600">電話號碼</label>
+                    <input type="tel" id="phone" required class="w-full mt-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400">
                 </div>
-
-                <!-- 顧客生日（自動計算年齡記錄於後台與歷史紀錄） -->
-                <div class="pt-1">
-                    <label class="block text-[11px] text-gray-400 mb-1">顧客生日</label>
-                    <input type="date" id="input-birthday" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600">預約日期</label>
+                    <input type="date" id="date" required class="w-full mt-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400">
                 </div>
-
-                <div class="grid grid-cols-2 gap-3 pt-1">
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">Instagram / Threads</label>
-                        <input type="text" id="input-artist" placeholder="輸入帳號 (例: @e_lash)" value="@e_lash" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">客戶類別</label>
-                        <select id="input-customertype" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                            <option value="一般">一般</option>
-                            <option value="VIP">VIP</option>
-                            <option value="新客">新客</option>
-                        </select>
-                    </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600">預約時間</label>
+                    <input type="time" id="time" required class="w-full mt-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400">
                 </div>
-
-                <div class="grid grid-cols-3 gap-2 pt-1">
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">天氣</label>
-                        <select id="input-weather" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                            <option value="晴天">☀️ 晴天</option>
-                            <option value="陰天">☁️ 陰天</option>
-                            <option value="雨天">🌧️ 雨天</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">濕度 (%)</label>
-                        <input type="number" id="input-humidity" value="65" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">溫度 (°C)</label>
-                        <input type="number" id="input-temperature" value="25" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                    </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600">嫁接款式 / 項目</label>
+                    <input type="text" id="style" placeholder="例如：自然 3D / 濃密 6D" required class="w-full mt-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400">
                 </div>
-
-                <div class="pt-1">
-                    <label class="block text-[11px] text-gray-400 mb-1">服務項目</label>
-                    <select id="input-service" class="w-full p-2.5 bg-lashLight rounded-xl border border-lashPink/60 outline-none text-gray-700">
-                        <option value="接睫">接睫</option>
-                        <option value="補睫">補睫</option>
-                        <option value="卸睫">卸睫</option>
-                    </select>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600">金額 (NT$)</label>
+                    <input type="number" id="price" required class="w-full mt-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-600">備註 (捲度、長度、眼型等)</label>
+                    <textarea id="note" rows="2" class="w-full mt-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-pink-500 text-white font-bold p-2 rounded-lg hover:bg-pink-600 transition">
+                    儲存紀錄
+                </button>
+            </form>
+            <!-- 列表區 -->
+            <div class="mt-6">
+                <h2 class="font-bold text-gray-700 mb-2 border-b pb-1">客戶預約清單</h2>
+                <div id="clientList" class="space-y-3">
+                    <!-- 動態加入的資料 -->
                 </div>
             </div>
-
-            <!-- 睫毛設計 -->
-            <div class="bg-lashLight rounded-2xl p-4 shadow-sm border border-lashPink/60 space-y-4">
-                <div class="flex items-center gap-2 border-b border-lashPink/50 pb-2">
-                    <div class="w-1.5 h-4 bg-lashDarkPink rounded-full"></div>
-                    <h2 class="text-xs font-bold text-gray-700 tracking-wider">睫毛設計對應圖</h2>
-                </div>
-
-                <!-- 左眼設計區 -->
-                <div class="bg-white/80 rounded-xl p-3 border border-lashPink/40 space-y-4">
-                    <div class="text-center font-serif text-xs font-semibold text-gray-700">左眼 / Left Eye</div>
-                    <div class="relative">
-                        <div class="text-[10px] text-lashDarkPink text-center font-medium mb-2"><i class="fa-solid fa-caret-up"></i> 上睫毛</div>
-                        <div class="flex justify-between items-center relative z-10 px-1" id="left-up-container">
-                            <button type="button" onclick="openKeypad('left-up', 0)" class="lash-circle w-7 h-7 rounded-full border border-lashDarkPink bg-white text-xs flex items-center justify-center font-medium text-gray-700 shadow-xs"></button>
-                            <button type="button" onclick="openKeypad('left-up', 1)" class="lash-circle w-7 h-7 rounded-full border border-lashDarkPink bg-white text-xs flex items-center justify-center font-medium text-gray-700 shadow-xs"></button>
-                            <button type="button" onclick="openKeypad('left-up', 2)" class="lash-circle w-7 h-7 rounded-full border border-lashDarkPink bg-white text-xs flex items-center justify-center font-medium text-gray-700 shadow-xs"></button>
-                            <button type="button" onclick="openKeypad('left-up', 3)" class="lash-circle w-7 h-7 rounded-full border border-lashDarkPink bg-lashPink text-xs flex items-center justify-center font-semibold text-gray-800 shadow-xs">8</button>
-                            <button type="button" onclick="openKeypad('left-up', 4)" class="lash-circle w-7 h-7 rounded-full border border-lashDarkPink bg-white text-xs flex items-center justify-center font-medium text-gray-700 shadow-xs"></button>
+        </div>
+    </div>
+    <script>
+        document.getElementById('clientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const client = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                style: document.getElementById('style').value,
+                price: document.getElementById('price').value,
+                note: document.getElementById('note').value
+            };
+            let clients = JSON.parse(localStorage.getItem('lashClients')) || [];
+            clients.push(client);
+            localStorage.setItem('lashClients', JSON.stringify(clients));
+            document.getElementById('clientForm').reset();
+            loadClients();
+        });
+        function loadClients() {
+            const list = document.getElementById('clientList');
+            let clients = JSON.parse(localStorage.getItem('lashClients')) || [];
+            list.innerHTML = '';
+            clients.forEach((c, index) => {
+                list.innerHTML += `
+                    <div class="bg-white p-3 border rounded-lg shadow-sm relative">
+                        <div class="flex justify-between font-bold text-pink-600">
+                            <span>${c.name}</span>
+                            <span>$${c.price}</span>
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">
+                            <div><i class="far fa-calendar-alt mr-1"></i>${c.date} ⏰ ${c.time}</div>
+                            <div><i class="fas fa-phone-alt mr-1"></i>${c.phone}</div>
+                            <div><i class="fas fa-eye mr-1"></i>${c.style}</div>
+                            ${c.note ? `<div class="text-gray-500 mt-1 bg-gray-50 p-1 rounded">備註：${c.note}</div>` : ''}
+                        </div>
+                        <button onclick="deleteClient(${index})" class="absolute top-2 right-2 text-red-400 hover:text-red-600 text-xs">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+        function deleteClient(index) {
+            let clients = JSON.parse(localStorage.getItem('lashClients')) || [];
+            clients.splice(index, 1);
+            localStorage.setItem('lashClients', JSON.stringify(clients));
+            loadClients();
+        }
+        window.onload = loadClients;
+    </script>
+</body>
+</html>
