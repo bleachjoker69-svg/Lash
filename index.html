@@ -1,703 +1,532 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Princess Yulianna 預約與價目系統</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>Mary Kay 美容顧客紀錄系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-cream: #fffbf5;
-            --card-bg: #ffffff;
-            --accent-peach: #fcece8;
-            --accent-gold: #c5a059;
-            --text-main: #4a4a4a;
-            --text-dark: #2c2c2c;
-            --border-color: #f3dfd6;
-            --btn-color: #d88c72;
-            --btn-hover: #c2775d;
-        }
-
-        * { box-sizing: border-box; }
-        body {
-            background-color: #f7f3ed;
-            margin: 0;
-            padding: 30px 20px;
-            font-family: 'Noto Sans TC', sans-serif;
-            color: var(--text-main);
-            display: flex;
-            justify-content: center;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 650px;
-            background: var(--bg-cream);
-            border-radius: 24px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
-            padding: 30px;
-            border: 1px solid var(--border-color);
-        }
-
-        /* 標題區 (設定可點擊進入後台) */
-        .header {
-            text-align: center;
-            margin-bottom: 25px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 20px;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .header h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 28px;
-            font-weight: 600;
-            color: var(--text-dark);
-            letter-spacing: 3px;
-            margin: 0 0 5px 0;
-        }
-
-        .header .subtitle {
-            font-size: 13px;
-            color: var(--accent-gold);
-            letter-spacing: 3px;
-            margin-bottom: 0px;
-            text-transform: uppercase;
-        }
-
-        /* 切換標籤列 */
-        .tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-            background: #f3ede2;
-            padding: 5px;
-            border-radius: 12px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 10px;
-            text-align: center;
-            background: transparent;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-main);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .tab-btn.active {
-            background: #ffffff;
-            color: var(--text-dark);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
-        .section-view { display: none; }
-        .section-view.active { display: block; }
-
-        /* 項目卡片群組 (價目表) */
-        .category-section {
-            background: var(--card-bg);
-            border-radius: 14px;
-            margin-bottom: 15px;
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-        }
-
-        .category-title {
-            background: var(--accent-peach);
-            color: var(--text-dark);
-            font-weight: 600;
-            font-size: 15px;
-            padding: 10px 15px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .price-list {
-            padding: 10px 15px;
-            margin: 0;
-            list-style: none;
-        }
-
-        .price-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px dashed #f5eee6;
-            font-size: 14px;
-        }
-        .price-item:last-child { border-bottom: none; }
-        .price-item .item-price { font-weight: 600; color: #b56c51; }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; gap: 0; } }
-
-        /* 規範說明區塊 */
-        .info-box {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 18px 20px;
-            margin-top: 15px;
-            border: 1px solid var(--border-color);
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .info-box h3 {
-            margin: 0 0 8px 0;
-            font-size: 14px;
-            color: var(--text-dark);
-            border-left: 3px solid var(--accent-gold);
-            padding-left: 8px;
-        }
-
-        .info-box ul {
-            margin: 0;
-            padding-left: 18px;
-            color: var(--text-main);
-        }
-
-        .info-box li {
-            margin-bottom: 4px;
-        }
-
-        /* 表單與後台面板 */
-        .panel-box {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 20px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-            margin-bottom: 15px;
-        }
-
-        .form-group { margin-bottom: 15px; }
-        .form-group label {
-            display: block;
-            font-weight: 500;
-            margin-bottom: 6px;
-            color: var(--text-dark);
-            font-size: 13px;
-        }
-        .form-group select, .form-group input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background: #fff;
-            font-size: 14px;
-            font-family: inherit;
-            color: var(--text-main);
-            outline: none;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 12px;
-            background: var(--btn-color);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            letter-spacing: 1px;
-        }
-        .submit-btn:hover { background: var(--btn-hover); }
-
-        .slot-tag {
-            display: inline-block;
-            background: #f3ede2;
-            border: 1px solid var(--border-color);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            margin: 4px;
-        }
-        .slot-tag button {
-            background: none;
-            border: none;
-            color: #b56c51;
-            cursor: pointer;
-            margin-left: 6px;
-            font-weight: bold;
-        }
-
-        .booking-row {
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 10px;
-            font-size: 13px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .success-card {
-            display: none;
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 30px 20px;
-            text-align: center;
-            border: 1px solid var(--border-color);
-        }
-        .success-card i { font-size: 40px; color: #82a884; margin-bottom: 10px; }
-
-        .footer-tag { text-align: center; margin-top: 20px; font-size: 12px; color: #999; letter-spacing: 2px; }
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f7f6f6; color: #4a4a4a; }
+        ::-webkit-scrollbar { display: none; }
     </style>
 </head>
-<body>
+<body class="bg-[#f7f6f6] min-h-screen pb-12 text-base">
+    <div id="app" class="max-w-lg mx-auto relative pb-12"></div>
 
-<div class="container">
-    <!-- 標題區：連續點擊 3 次進入後台 -->
-    <div class="header" onclick="handleHeaderClick()" title="點擊三次進入後台">
-        <h1>PRINCE$$ YULIANNA</h1>
-        <div class="subtitle" id="subtitle-text">心澪美睫工作室 ｜ 預約與價目</div>
-    </div>
-
-    <!-- 顧客端分頁 (一般狀態) -->
-    <div id="client-view">
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchClientTab('price')">💰 查看價目表</button>
-            <button class="tab-btn" onclick="switchClientTab('booking')">✨ 線上預約</button>
-        </div>
-
-        <!-- 價目表 -->
-        <div id="client-price-sec" class="section-view active">
-            <div class="grid-2">
-                <div class="category-section">
-                    <div class="category-title">日式單根</div>
-                    <ul class="price-list">
-                        <li class="price-item"><span class="item-name">雙眼 100 根</span><span class="item-price">$1080</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 150 根</span><span class="item-price">$1280</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 200 根</span><span class="item-price">$1480</span></li>
-                        <li class="price-item"><span class="item-name">雙眼接滿</span><span class="item-price">$1680</span></li>
-                    </ul>
-                </div>
-                <div class="category-section">
-                    <div class="category-title">三葉草</div>
-                    <ul class="price-list">
-                        <li class="price-item"><span class="item-name">雙眼 100 根</span><span class="item-price">$1080</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 150 根</span><span class="item-price">$1280</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 200 根</span><span class="item-price">$1480</span></li>
-                        <li class="price-item"><span class="item-name">雙眼接滿</span><span class="item-price">$1680</span></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="grid-2">
-                <div class="category-section">
-                    <div class="category-title">YY 美人魚</div>
-                    <ul class="price-list">
-                        <li class="price-item"><span class="item-name">雙眼 100 根</span><span class="item-price">$1080</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 150 根</span><span class="item-price">$1280</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 200 根</span><span class="item-price">$1480</span></li>
-                        <li class="price-item"><span class="item-name">雙眼接滿</span><span class="item-price">$1680</span></li>
-                    </ul>
-                </div>
-                <div class="category-section">
-                    <div class="category-title">仿真小絨花</div>
-                    <ul class="price-list">
-                        <li class="price-item"><span class="item-name">雙眼 100 根</span><span class="item-price">$1080</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 150 根</span><span class="item-price">$1280</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 200 根</span><span class="item-price">$1480</span></li>
-                        <li class="price-item"><span class="item-name">雙眼接滿</span><span class="item-price">$1680</span></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="grid-2">
-                <div class="category-section">
-                    <div class="category-title">夾心三葉</div>
-                    <ul class="price-list">
-                        <li class="price-item"><span class="item-name">雙眼 100 根</span><span class="item-price">$1080</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 150 根</span><span class="item-price">$1280</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 200 根</span><span class="item-price">$1480</span></li>
-                        <li class="price-item"><span class="item-name">雙眼接滿</span><span class="item-price">$1680</span></li>
-                    </ul>
-                </div>
-                <div class="category-section">
-                    <div class="category-title">山茶花 / 6D</div>
-                    <ul class="price-list">
-                        <li class="price-item"><span class="item-name">雙眼 100 根</span><span class="item-price">$1080</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 150 根</span><span class="item-price">$1280</span></li>
-                        <li class="price-item"><span class="item-name">雙眼 200 根</span><span class="item-price">$1480</span></li>
-                        <li class="price-item"><span class="item-name">雙眼接滿 / 客製化</span><span class="item-price">$1680起</span></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="category-section" style="margin-top: 5px;">
-                <div class="category-title" style="background: #fdf4f0; text-align: center;">
-                    ✨ 回補優惠：3週內限用 1 次，享定價 6 折 ✨
-                </div>
-                <div style="padding: 10px 15px; font-size: 12px; color: #777; text-align: center; line-height: 1.5;">
-                    須保留原嫁接 40% 以上（雙眼須有殘根），若剩餘過少需視狀況卸除或以新嫁接計價。
-                </div>
-            </div>
-
-            <!-- 加價購與卸除規範 -->
-            <div class="info-box">
-                <h3>加價購項目與卸除規範</h3>
-                <p style="font-size: 12px; color: #888; margin-top: 0; margin-bottom: 8px;">* 加價購項目、卸除、下睫毛不得與任何優惠計算 ｜ 本工作室保有價格變動之權利！</p>
-                <ul>
-                    <li>他店卸除：$300（不與任何優惠計算）</li>
-                    <li>他店卸除後嫁接：折 $200</li>
-                    <li>本店卸除不嫁接：$200（不與任何優惠計算）</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- 顧客預約表單 -->
-        <div id="client-booking-sec" class="section-view">
-            <div class="panel-box" id="form-container">
-                <form onsubmit="handleBooking(event)">
-                    <div class="form-group">
-                        <label for="service">選擇美睫項目</label>
-                        <select id="service" required>
-                            <option value="">請選擇款式與根數</option>
-                            
-                            <optgroup label="✨ 【3週內回補專區】享 6 折優惠 ✨">
-                                <option value="[3週內回補] 雙眼100根 - $648">$648起 (原價1080折6折)</option>
-                                <option value="[3週內回補] 雙眼150根 - $768">$768起 (原價1280折6折)</option>
-                                <option value="[3週內回補] 雙眼200根 - $888">$888起 (原價1480折6折)</option>
-                                <option value="[3週內回補] 雙眼接滿 - $1008">$1008起 (原價1680折6折)</option>
-                            </optgroup>
-
-                            <optgroup label="—— 日式單根 ——">
-                                <option value="日式單根 雙眼100根 - $1080">日式單根 雙眼100根 ($1080)</option>
-                                <option value="日式單根 雙眼150根 - $1280">日式單根 雙眼150根 ($1280)</option>
-                                <option value="日式單根 雙眼200根 - $1480">日式單根 雙眼200根 ($1480)</option>
-                                <option value="日式單根 雙眼接滿 - $1680">日式單根 雙眼接滿 ($1680)</option>
-                            </optgroup>
-
-                            <optgroup label="—— 三葉草 ——">
-                                <option value="三葉草 雙眼100根 - $1080">三葉草 雙眼100根 ($1080)</option>
-                                <option value="三葉草 雙眼150根 - $1280">三葉草 雙眼150根 ($1280)</option>
-                                <option value="三葉草 雙眼200根 - $1480">三葉草 雙眼200根 ($1480)</option>
-                                <option value="三葉草 雙眼接滿 - $1680">三葉草 雙眼接滿 ($1680)</option>
-                            </optgroup>
-
-                            <optgroup label="—— YY 美人魚 ——">
-                                <option value="YY美人魚 雙眼100根 - $1080">YY美人魚 雙眼100根 ($1080)</option>
-                                <option value="YY美人魚 雙眼150根 - $1280">YY美人魚 雙眼150根 ($1280)</option>
-                                <option value="YY美人魚 雙眼200根 - $1480">YY美人魚 雙眼200根 ($1480)</option>
-                                <option value="YY美人魚 雙眼接滿 - $1680">YY美人魚 雙眼接滿 ($1680)</option>
-                            </optgroup>
-
-                            <optgroup label="—— 仿真小絨花 ——">
-                                <option value="仿真小絨花 雙眼100根 - $1080">仿真小絨花 雙眼100根 ($1080)</option>
-                                <option value="仿真小絨花 雙眼150根 - $1280">仿真小絨花 雙眼150根 ($1280)</option>
-                                <option value="仿真小絨花 雙眼200根 - $1480">仿真小絨花 雙眼200根 ($1480)</option>
-                                <option value="仿真小絨花 雙眼接滿 - $1680">仿真小絨花 雙眼接滿 ($1680)</option>
-                            </optgroup>
-
-                            <optgroup label="—— 夾心三葉 ——">
-                                <option value="夾心三葉 雙眼100根 - $1080">夾心三葉 雙眼100根 ($1080)</option>
-                                <option value="夾心三葉 雙眼150根 - $1280">夾心三葉 雙眼150根 ($1280)</option>
-                                <option value="夾心三葉 雙眼200根 - $1480">夾心三葉 雙眼200根 ($1480)</option>
-                                <option value="夾心三葉 雙眼接滿 - $1680">夾心三葉 雙眼接滿 ($1680)</option>
-                            </optgroup>
-
-                            <optgroup label="—— 山茶花 / 6D ——">
-                                <option value="山茶花/6D 雙眼100根 - $1080">山茶花/6D 雙眼100根 ($1080)</option>
-                                <option value="山茶花/6D 雙眼150根 - $1280">山茶花/6D 雙眼150根 ($1280)</option>
-                                <option value="山茶花/6D 雙眼200根 - $1480">山茶花/6D 雙眼200根 ($1480)</option>
-                                <option value="山茶花/6D 客製化接滿 - $1680起">山茶花/6D 客製化接滿 ($1680起)</option>
-                            </optgroup>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="client-date">選擇預約日期</label>
-                        <select id="client-date" onchange="updateAvailableTimes()" required>
-                            <option value="">請先選擇日期</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="client-time">選擇可預約時段</label>
-                        <select id="client-time" required>
-                            <option value="">請先選擇日期</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="name">您的姓名</label>
-                        <input type="text" id="name" placeholder="真實姓名" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="phone">聯絡電話</label>
-                        <input type="tel" id="phone" placeholder="手機號碼" required>
-                    </div>
-
-                    <button type="submit" class="submit-btn">確認送出預約</button>
-                </form>
-            </div>
-
-            <!-- 預約成功畫面 -->
-            <div class="success-card" id="success-card">
-                <i class="fa-solid fa-circle-check"></i>
-                <h2>預約已送出！</h2>
-                <p id="success-details" style="font-size: 14px; line-height: 1.6; margin-bottom: 20px;"></p>
-                <button class="submit-btn" onclick="resetForm()" style="background: var(--accent-gold);">再次預約</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 美睫師後台管理介面 -->
-    <div id="admin-view" style="display: none;">
-        <div style="background: #fdf4f0; padding: 10px 15px; border-radius: 10px; margin-bottom: 15px; font-size: 13px; color: #8c5844; display: flex; justify-content: space-between; align-items: center;">
-            <span><i class="fa-solid fa-lock"></i> 美睫師後台管理模式</span>
-            <button onclick="toggleAdminMode()" style="background: #c5a059; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer;">返回前台</button>
-        </div>
-
-        <!-- 1. 新增開放時段 -->
-        <div class="panel-box">
-            <h3 style="margin-top: 0; font-size: 15px; color: var(--text-dark);">📅 新增開放可預約時段</h3>
-            <div class="form-group">
-                <label>選擇日期</label>
-                <input type="date" id="admin-date">
-            </div>
-            <div class="form-group">
-                <label>開放時段</label>
-                <input type="text" id="admin-time" placeholder="例如: 13:00 PM">
-            </div>
-            <button class="submit-btn" onclick="addSlot()" style="background: var(--accent-gold);">新增此時段</button>
-        </div>
-
-        <!-- 2. 目前已開放的時段列表 -->
-        <div class="panel-box">
-            <h3 style="margin-top: 0; font-size: 15px; color: var(--text-dark);">🕒 目前已開放的時段清單</h3>
-            <div id="slots-list" style="max-height: 150px; overflow-y: auto;"></div>
-        </div>
-
-        <!-- 3. 顧客預約訂單管理 -->
-        <div class="panel-box">
-            <h3 style="margin-top: 0; font-size: 15px; color: var(--text-dark);">📋 顧客預約訂單列表</h3>
-            <div id="bookings-list" style="max-height: 200px; overflow-y: auto;"></div>
-        </div>
-    </div>
-
-    <div class="footer-tag">@CES5062Y</div>
-</div>
-
-<script>
-    let clickCount = 0;
-    let clickTimer = null;
-
-    function handleHeaderClick() {
-        clickCount++;
-        clearTimeout(clickTimer);
-        
-        if (clickCount === 3) {
-            clickCount = 0;
-            toggleAdminMode();
-        } else {
-            clickTimer = setTimeout(() => {
-                clickCount = 0;
-            }, 600);
-        }
-    }
-
-    let masterSlots = JSON.parse(localStorage.getItem('eyelash_master_slots')) || [
-        { id: 1, date: '2026-08-05', time: '10:00 AM' },
-        { id: 2, date: '2026-08-05', time: '14:00 PM' },
-        { id: 3, date: '2026-08-06', time: '13:00 PM' }
-    ];
-
-    let bookings = JSON.parse(localStorage.getItem('eyelash_bookings')) || [];
-    let isAdmin = false;
-
-    function getWeekDayString(dateStr) {
-        const days = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
-        const d = new Date(dateStr);
-        if (isNaN(d)) return '';
-        return `(${days[d.getDay()]})`;
-    }
-
-    function toggleAdminMode() {
-        isAdmin = !isAdmin;
-        const clientView = document.getElementById('client-view');
-        const adminView = document.getElementById('admin-view');
-
-        if (isAdmin) {
-            clientView.style.display = 'none';
-            adminView.style.display = 'block';
-            renderAdminData();
-        } else {
-            clientView.style.display = 'block';
-            adminView.style.display = 'none';
-            populateClientDates();
-        }
-    }
-
-    function switchClientTab(tabName) {
-        const priceSec = document.getElementById('client-price-sec');
-        const bookingSec = document.getElementById('client-booking-sec');
-        const btns = document.querySelectorAll('.tab-btn');
-
-        btns.forEach(b => b.classList.remove('active'));
-        if (tabName === 'price') {
-            priceSec.classList.add('active');
-            bookingSec.classList.remove('active');
-            btns[0].classList.add('active');
-        } else {
-            priceSec.classList.remove('active');
-            bookingSec.classList.add('active');
-            btns[1].classList.add('active');
-            populateClientDates();
-        }
-    }
-
-    function populateClientDates() {
-        const dateSelect = document.getElementById('client-date');
-        dateSelect.innerHTML = '<option value="">請選擇日期</option>';
-        const uniqueDates = [...new Set(masterSlots.map(s => s.date))].sort();
-        
-        uniqueDates.forEach(date => {
-            const opt = document.createElement('option');
-            opt.value = date;
-            opt.textContent = `${date} ${getWeekDayString(date)}`;
-            dateSelect.appendChild(opt);
-        });
-        document.getElementById('client-time').innerHTML = '<option value="">請先選擇日期</option>';
-    }
-
-    function updateAvailableTimes() {
-        const selectedDate = document.getElementById('client-date').value;
-        const timeSelect = document.getElementById('client-time');
-        timeSelect.innerHTML = '<option value="">請選擇時段</option>';
-
-        const dateSlots = masterSlots.filter(s => s.date === selectedDate);
-        const bookedTimes = bookings.filter(b => b.date === selectedDate).map(b => b.time);
-
-        dateSlots.forEach(slot => {
-            const opt = document.createElement('option');
-            opt.value = slot.time;
-            
-            if (bookedTimes.includes(slot.time)) {
-                opt.textContent = `${slot.time} (已額滿)`;
-                opt.disabled = true;
-                opt.style.color = '#b8a9a2';
-                opt.style.fontStyle = 'italic';
-            } else {
-                opt.textContent = `${slot.time} (可預約)`;
+    <script>
+        let clients = JSON.parse(localStorage.getItem('mk_clients') || JSON.stringify([
+            {
+                id: 'c1',
+                name: '澪兒',
+                phone: '0910279959',
+                birthday: '1994-04-13',
+                ig: 'skaura413',
+                lineId: 'Lin.0413',
+                careStatus: { '0day': true, '2day': true, '2week': false, '2month': false },
+                records: [
+                    {
+                        date: '2026-08-14',
+                        serviceType: '基礎保養體驗',
+                        skinTypeChoice: '混合性肌膚 (T字部位易出油，兩頰偏乾)',
+                        concerns: ['缺水 / 乾燥', '毛孔粗大'],
+                        routine: ['洗面乳', '化妝水', '乳液 / 面霜', '安瓶 / 高機能精華油', 'A酸 / A醇 (煥膚保養)', '水光針 / 玻尿酸導入', '皮秒雷射 (淡斑/縮毛孔)'],
+                        overallScore: 85,
+                        scores: { skinType: 2, sensitive: 1, eyeArea: 2, hydration: 3, spot: 2, pore: 4, acne: 1, wrinkle: 2, blackhead: 3 },
+                        purchaseItem: '幻時保濕組',
+                        purchaseAmount: 3200,
+                        photos: []
+                    }
+                ]
             }
-            timeSelect.appendChild(opt);
-        });
-    }
+        ]));
 
-    function handleBooking(event) {
-        event.preventDefault();
-        const service = document.getElementById('service').value;
-        const date = document.getElementById('client-date').value;
-        const time = document.getElementById('client-time').value;
-        const name = document.getElementById('name').value;
-        const phone = document.getElementById('phone').value;
+        let currentView = 'form';
+        let selectedCareFilter = null;
+        let searchQuery = '';
+        let analyticsSearch = '';
+        let expandedClientId = null;
+        let previewImage = null;
 
-        const newBooking = { id: Date.now(), service, date, time, name, phone };
-        bookings.push(newBooking);
-        localStorage.setItem('eyelash_bookings', JSON.stringify(bookings));
+        let formData = {
+            date: new Date().toISOString().split('T')[0],
+            serviceType: '基礎保養體驗',
+            name: '',
+            phone: '',
+            lineId: '',
+            ig: '',
+            birthday: '',
+            nextVisit: '',
+            skinTypeChoice: '混合性肌膚 (T字部位易出油，兩頰偏乾)',
+            concerns: ['缺水 / 乾燥', '毛孔粗大'],
+            routine: ['洗面乳', '化妝水', '乳液 / 面霜'],
+            purchaseItem: '',
+            purchaseAmount: '',
+            overallScore: '',
+            skinScores: { skinType: '', sensitive: '', eyeArea: '', hydration: '', spot: '', pore: '', acne: '', wrinkle: '', blackhead: '' },
+            photos: []
+        };
 
-        document.getElementById('form-container').style.display = 'none';
-        const successCard = document.getElementById('success-card');
-        successCard.style.display = 'block';
+        const SKIN_METRICS = [
+            { key: 'skinType', label: '膚質' },
+            { key: 'sensitive', label: '敏感' },
+            { key: 'eyeArea', label: '眼部' },
+            { key: 'hydration', label: '水潤度' },
+            { key: 'spot', label: '色斑' },
+            { key: 'pore', label: '毛孔' },
+            { key: 'acne', label: '痘痘' },
+            { key: 'wrinkle', label: '細紋' },
+            { key: 'blackhead', label: '黑頭' }
+        ];
 
-        const weekStr = getWeekDayString(date);
-        document.getElementById('success-details').innerHTML = `
-            <strong>${name}</strong> 您好！<br>
-            已成功預約：<strong>${service}</strong><br>
-            預約日期時間：<strong>${date} ${weekStr} (${time})</strong><br><br>
-            感謝您的預約，我們將盡快與您聯繫確認詳細資訊。
-        `;
-    }
-
-    function resetForm() {
-        document.getElementById('success-card').style.display = 'none';
-        document.getElementById('form-container').style.display = 'block';
-        document.querySelector('form').reset();
-        populateClientDates();
-    }
-
-    function addSlot() {
-        const date = document.getElementById('admin-date').value;
-        const time = document.getElementById('admin-time').value;
-        if (!date || !time) {
-            alert('請完整填寫日期與時段！');
-            return;
+        function showToast(msg) {
+            let toast = document.createElement('div');
+            toast.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 z-50 px-6 py-3.5 rounded-full shadow-lg bg-[#d4a3a3] text-white font-bold text-base transition-all';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
         }
 
-        masterSlots.push({ id: Date.now(), date, time });
-        localStorage.setItem('eyelash_master_slots', JSON.stringify(masterSlots));
-        document.getElementById('admin-time').value = '';
-        renderAdminData();
-        alert('時段新增成功！');
-    }
+        function calculateAge(birthday) {
+            if (!birthday) return null;
+            const birthDate = new Date(birthday);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const m = today.getMonth() - birthDate.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+            return age >= 0 ? age : null;
+        }
 
-    function deleteSlot(id) {
-        masterSlots = masterSlots.filter(s => s.id !== id);
-        localStorage.setItem('eyelash_master_slots', JSON.stringify(masterSlots));
-        renderAdminData();
-    }
+        function saveClients() {
+            localStorage.setItem('mk_clients', JSON.stringify(clients));
+        }
 
-    function deleteBooking(id) {
-        bookings = bookings.filter(b => b.id !== id);
-        localStorage.setItem('eyelash_bookings', JSON.stringify(bookings));
-        renderAdminData();
-        alert('已取消該筆預約，該時段將重新開放！');
-    }
+        function toggleArrayItem(field, val) {
+            let idx = formData[field].indexOf(val);
+            if (idx > -1) {
+                formData[field].splice(idx, 1);
+            } else {
+                formData[field].push(val);
+            }
+            render();
+        }
 
-    function renderAdminData() {
-        const slotsList = document.getElementById('slots-list');
-        if (masterSlots.length === 0) {
-            slotsList.innerHTML = '<p style="font-size:13px; color:#888;">目前沒有開放任何預約時段。</p>';
-        } else {
-            slotsList.innerHTML = masterSlots.map(s => `
-                <div class="slot-tag">
-                    ${s.date} ${getWeekDayString(s.date)} ${s.time}
-                    <button onclick="deleteSlot(${s.id})">✕</button>
+        function handlePhotoUpload(input) {
+            let files = Array.from(input.files);
+            files.forEach(file => {
+                let reader = new FileReader();
+                reader.onload = (e) => {
+                    formData.photos.push(e.target.result);
+                    render();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderRadarSVG(first, latest) {
+            const center = 100, radius = 70;
+            const getCoords = (i, val) => {
+                const angle = (Math.PI * 2 / 9) * i - Math.PI / 2;
+                const r = ((val ? Math.abs(Number(val)) : 1) / 6) * radius;
+                return `${center + r * Math.cos(angle)},${center + r * Math.sin(angle)}`;
+            };
+            const fPoints = SKIN_METRICS.map((m, i) => getCoords(i, first ? first[m.key] : 1)).join(' ');
+            const lPoints = SKIN_METRICS.map((m, i) => getCoords(i, latest ? latest[m.key] : 1)).join(' ');
+
+            return `
+                <svg viewBox="0 0 200 200" class="w-full h-52 mx-auto">
+                    ${[1, 2, 3, 4, 5, 6].map(lvl => `<polygon points="${SKIN_METRICS.map((_, i) => getCoords(i, lvl)).join(' ')}" fill="none" stroke="#e5e7eb" stroke-width="1" />`).join('')}
+                    ${SKIN_METRICS.map((m, i) => {
+                        const angle = (Math.PI * 2 / 9) * i - Math.PI / 2;
+                        const lx = center + (radius + 22) * Math.cos(angle);
+                        const ly = center + (radius + 22) * Math.sin(angle);
+                        const end = getCoords(i, 6);
+                        return `<line x1="${center}" y1="${center}" x2="${end.split(',')[0]}" y2="${end.split(',')[1]}" stroke="#e5e7eb" stroke-width="1" /><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" class="text-[11px] fill-stone-600 font-semibold">${m.label}</text>`;
+                    }).join('')}
+                    <polygon points="${fPoints}" fill="rgba(156, 163, 175, 0.3)" stroke="#9ca3af" stroke-width="1.5" />
+                    <polygon points="${lPoints}" fill="rgba(212, 163, 163, 0.35)" stroke="#d4a3a3" stroke-width="2" />
+                </svg>
+            `;
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                ${previewImage ? `<div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="previewImage=null; render();"><div class="relative max-w-3xl w-full"><button class="absolute -top-10 right-0 text-white text-2xl p-2 font-bold">✕ 關閉</button><img src="${previewImage}" class="w-full max-h-[85vh] object-contain rounded-2xl" /></div></div>` : ''}
+                <div class="pt-8 pb-4 px-6 text-center sticky top-0 bg-[#f7f6f6]/95 backdrop-blur z-10">
+                    <h1 class="text-xl font-bold text-stone-800 tracking-wide">Mary Kay 美容顧客紀錄系統</h1>
                 </div>
-            `).join('');
-        }
-
-        const bookingsList = document.getElementById('bookings-list');
-        if (bookings.length === 0) {
-            bookingsList.innerHTML = '<p style="font-size:13px; color:#888;">目前尚無顧客預約訂單。</p>';
-        } else {
-            bookingsList.innerHTML = bookings.map(b => `
-                <div class="booking-row">
-                    <div>
-                        <strong>${b.name}</strong> (${b.phone})<br>
-                        <span style="color:#b56c51;">${b.service}</span><br>
-                        📅 ${b.date} ${getWeekDayString(b.date)} ${b.time}
+                <div class="px-5">
+                    <div class="grid grid-cols-3 gap-2.5 mb-6">
+                        <button onclick="currentView='form'; render();" class="py-3.5 px-2 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center transition-colors text-center ${currentView === 'form' ? 'bg-rose-50 text-rose-900 border border-rose-200 shadow-sm' : 'bg-[#ebebeb] text-stone-600'}">+ 新增紀錄</button>
+                        <button onclick="currentView='history'; render();" class="py-3.5 px-2 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center transition-colors text-center ${currentView === 'history' ? 'bg-rose-50 text-rose-900 border border-rose-200 shadow-sm' : 'bg-[#ebebeb] text-stone-600'}">顧客資料庫 (${clients.length})</button>
+                        <button onclick="currentView='analytics'; render();" class="py-3.5 px-2 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center transition-colors text-center ${currentView === 'analytics' ? 'bg-rose-50 text-rose-900 border border-rose-200 shadow-sm' : 'bg-[#ebebeb] text-stone-600'}">測膚分析</button>
                     </div>
-                    <button onclick="deleteBooking(${b.id})" style="background:#e2d7cc; border:none; padding:5px 8px; border-radius:6px; cursor:pointer;">取消預約</button>
+
+                    ${currentView === 'form' ? renderForm() : currentView === 'history' ? renderHistory() : renderAnalytics()}
                 </div>
-            `).join('');
+            `;
         }
-    }
 
-    window.onload = function() {
-        populateClientDates();
-    };
-</script>
+        function renderForm() {
+            return `
+                <form onsubmit="handleFormSubmit(event)" class="space-y-6">
+                    <div class="bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-100 rounded-3xl p-5 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-stone-900">公司線上肌膚檢測網頁</h3>
+                            <p class="text-xs text-stone-600">點擊直接開啟線上測膚系統</p>
+                        </div>
+                        <a href="https://s.mkbit.io/a8QR1k" target="_blank" class="px-4 py-2.5 bg-[#d4a3a3] text-white text-sm font-bold rounded-xl shadow-xs hover:bg-[#c29292]">前往測膚 ↗</a>
+                    </div>
 
+                    <div class="bg-white rounded-3xl p-6 shadow-sm space-y-5">
+                        <h2 class="text-lg font-bold text-stone-800">顧客基本資料</h2>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">日期</label>
+                                    <input type="date" value="${formData.date}" onchange="formData.date=this.value" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">服務項目</label>
+                                    <select onchange="formData.serviceType=this.value" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none">
+                                        ${['膚質諮詢', '基礎保養體驗', '彩妝教學', '產品回購 / 面交', '其他'].map(i => `<option ${i === formData.serviceType ? 'selected' : ''}>${i}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">客戶姓名 *必填</label>
+                                    <input type="text" value="${formData.name}" oninput="formData.name=this.value; let f=clients.find(c=>c.name===this.value); if(f){formData.phone=f.phone||''; formData.lineId=f.lineId||''; formData.ig=f.ig||''; formData.birthday=f.birthday||''; render();}" placeholder="輸入姓名帶入舊客" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">電話號碼</label>
+                                    <input type="tel" value="${formData.phone}" oninput="formData.phone=this.value" placeholder="輸入電話" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">LINE ID</label>
+                                    <input type="text" value="${formData.lineId}" oninput="formData.lineId=this.value" placeholder="Line ID" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">IG 帳號</label>
+                                    <input type="text" value="${formData.ig}" oninput="formData.ig=this.value" placeholder="@帳號" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">生日</label>
+                                    <input type="date" value="${formData.birthday}" onchange="formData.birthday=this.value" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-stone-500 mb-1.5">下次預約</label>
+                                    <input type="date" value="${formData.nextVisit}" onchange="formData.nextVisit=this.value" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 美容諮詢問題 -->
+                    <div class="bg-white rounded-3xl p-6 space-y-6 shadow-sm">
+                        <h2 class="text-lg font-bold text-stone-800">✨ 美容諮詢問題</h2>
+                        <div class="space-y-3">
+                            <label class="block text-sm font-bold text-stone-700">1. 請問您目前認為自己的肌膚屬於哪種類型？</label>
+                            <div class="space-y-2 text-sm">
+                                ${[
+                                    '乾性肌膚 (容易感到緊繃、偶爾脫皮)',
+                                    '中性肌膚 (水油平衡，狀態相對穩定)',
+                                    '油性肌膚 (容易出油、容易脫妝)',
+                                    '混合性肌膚 (T字部位易出油，兩頰偏乾)',
+                                    '敏感性肌膚 (容易泛紅、乾癢或刺痛)'
+                                ].map(type => `
+                                    <div onclick="formData.skinTypeChoice='${type}'; render();" class="flex items-center p-3.5 rounded-2xl cursor-pointer border transition ${formData.skinTypeChoice === type ? 'bg-rose-50 border-rose-200 text-rose-950 font-bold' : 'bg-[#f9f9f9] border-transparent'}">
+                                        <div class="w-5 h-5 rounded-full border flex items-center justify-center mr-3.5 ${formData.skinTypeChoice === type ? 'border-[#d4a3a3] bg-[#d4a3a3]' : 'border-stone-400'}">
+                                            ${formData.skinTypeChoice === type ? '<div class="w-2 h-2 bg-white rounded-full"></div>' : ''}
+                                        </div>
+                                        ${type}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="block text-sm font-bold text-stone-700">2. 您目前最想改善的肌膚狀況是什麼？ (可複選)</label>
+                            <div class="grid grid-cols-2 gap-2.5 text-sm">
+                                ${['缺水 / 乾燥', '痘痘 / 閉鎖性粉刺', '毛孔粗大', '細紋 / 缺乏彈性', '斑點 / 黑色素沉澱', '膚色暗沉 / 蠟黃', '容易泛紅 / 敏感'].map(item => {
+                                    let chk = formData.concerns.includes(item);
+                                    return `
+                                        <div onclick="toggleArrayItem('concerns', '${item}')" class="flex items-center p-3.5 rounded-2xl cursor-pointer border transition ${chk ? 'bg-rose-50 border-rose-200 text-rose-950 font-bold' : 'bg-[#f9f9f9] border-transparent'}">
+                                            <div class="w-5 h-5 rounded border flex items-center justify-center mr-3 ${chk ? 'border-[#d4a3a3] bg-[#d4a3a3] text-white' : 'border-stone-400'}">${chk ? '✓' : ''}</div>
+                                            ${item}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label class="block text-sm font-bold text-stone-700">3. 檢視一下您目前的日常保養、安瓶或醫美步驟有哪些？ (可複選)</label>
+                            <div class="grid grid-cols-2 gap-2.5 text-sm">
+                                ${[
+                                    '卸妝', '洗面乳', '化妝水', '精華液', '乳液 / 面霜', '眼霜', '白天防曬 / 隔離', '定期敷面膜 / 去角質', 
+                                    '安瓶 / 高機能精華油', 'A酸 / A醇 (煥膚保養)', '水光針 / 玻尿酸導入', '皮秒雷射 (淡斑/縮毛孔)', '雷射光療 (淨膚/脈衝光)', '微整形 (肉毒/玻尿酸)', '目前幾乎沒有保養習慣'
+                                ].map(item => {
+                                    let chk = formData.routine.includes(item);
+                                    return `
+                                        <div onclick="toggleArrayItem('routine', '${item}')" class="flex items-center p-3.5 rounded-2xl cursor-pointer border transition ${chk ? 'bg-rose-50 border-rose-200 text-rose-950 font-bold' : 'bg-[#f9f9f9] border-transparent'}">
+                                            <div class="w-5 h-5 rounded border flex items-center justify-center mr-3 ${chk ? 'border-[#d4a3a3] bg-[#d4a3a3] text-white' : 'border-stone-400'}">${chk ? '✓' : ''}</div>
+                                            ${item}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 9大指標 -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-rose-100 space-y-4">
+                        <h2 class="text-lg font-bold text-stone-800">公司肌膚檢測數據備份 (9大指標)</h2>
+                        <div>
+                            <label class="block text-sm font-bold text-stone-500 mb-1.5">綜合得分 (0-100分)</label>
+                            <input type="number" value="${formData.overallScore}" oninput="formData.overallScore=this.value" placeholder="例如：78" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-lg font-bold outline-none" />
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 text-sm">
+                            ${SKIN_METRICS.map(m => `
+                                <div class="bg-[#f9f9f9] p-2.5 rounded-2xl text-center">
+                                    <span class="text-stone-600 block mb-1 font-medium">${m.label}</span>
+                                    <input type="number" min="1" max="6" value="${formData.skinScores[m.key] || ''}" oninput="formData.skinScores['${m.key}']=this.value" placeholder="1~6分" class="w-full bg-white rounded-xl py-2 text-center text-base font-bold outline-none" />
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 產品與消費及照片 -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm space-y-4">
+                        <h2 class="text-lg font-bold text-stone-800">產品與消費</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-stone-500 mb-1.5">消費品名稱</label>
+                                <input type="text" value="${formData.purchaseItem}" oninput="formData.purchaseItem=this.value" placeholder="例如：幻時保濕組" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-stone-500 mb-1.5">單次消費金額 ($)</label>
+                                <input type="number" value="${formData.purchaseAmount}" oninput="formData.purchaseAmount=this.value" placeholder="例如：3200" class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-stone-500 mb-1.5">膚況照片 / 截圖</label>
+                                ${formData.photos.length > 0 ? `
+                                    <div class="grid grid-cols-3 gap-2.5 mb-3">
+                                        ${formData.photos.map((p, idx) => `
+                                            <div class="relative">
+                                                <img src="${p}" class="w-full h-28 object-cover rounded-xl" />
+                                                <button type="button" onclick="formData.photos.splice(${idx},1); render();" class="absolute top-1.5 right-1.5 bg-black/60 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs">✕</button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                                <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-stone-300 rounded-2xl bg-[#f9f9f9] cursor-pointer hover:bg-stone-100 transition">
+                                    <span class="text-sm text-stone-500 font-bold">點擊上傳多張截圖 / 相片</span>
+                                    <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(this)" class="hidden" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full font-bold text-base py-4 rounded-2xl bg-[#d4a3a3] text-white hover:bg-[#c29292] shadow-lg">儲存顧客資料與測膚數值</button>
+                </form>
+            `;
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!formData.name) {
+                showToast("請輸入客戶姓名 (必填)");
+                return;
+            }
+            let existing = clients.find(c => c.name.toLowerCase() === formData.name.toLowerCase());
+            let newRec = {
+                date: formData.date,
+                serviceType: formData.serviceType,
+                overallScore: Number(formData.overallScore) || 0,
+                scores: { ...formData.skinScores },
+                skinTypeChoice: formData.skinTypeChoice,
+                concerns: [...formData.concerns],
+                routine: [...formData.routine],
+                purchaseItem: formData.purchaseItem,
+                purchaseAmount: Number(formData.purchaseAmount) || 0,
+                photos: [...formData.photos]
+            };
+
+            if (existing) {
+                existing.records.push(newRec);
+                if (formData.phone) existing.phone = formData.phone;
+                if (formData.birthday) existing.birthday = formData.birthday;
+                if (formData.ig) existing.ig = formData.ig;
+                if (formData.lineId) existing.lineId = formData.lineId;
+            } else {
+                clients.unshift({
+                    id: 'c_' + Date.now(),
+                    name: formData.name,
+                    phone: formData.phone,
+                    birthday: formData.birthday,
+                    ig: formData.ig,
+                    lineId: formData.lineId,
+                    careStatus: { '0day': true, '2day': false, '2week': false, '2month': false },
+                    records: [newRec]
+                });
+            }
+            saveClients();
+            showToast("資料已成功儲存！");
+            currentView = 'history';
+            render();
+        }
+
+        function renderHistory() {
+            let filtered = clients.filter(c => c.name.toLowerCase().includes(searchQuery.toLowerCase()) || (c.phone && c.phone.includes(searchQuery)));
+            if (selectedCareFilter) {
+                filtered = filtered.filter(c => !(c.careStatus && c.careStatus[selectedCareFilter]));
+            }
+
+            return `
+                <div class="space-y-4">
+                    <div class="bg-white rounded-3xl p-5 shadow-sm space-y-4">
+                        <input type="text" value="${searchQuery}" oninput="searchQuery=this.value; render();" placeholder="快速搜尋舊客姓名、電話..." class="w-full bg-[#f9f9f9] rounded-2xl px-4 py-3.5 text-base outline-none border border-stone-200" />
+                        <div class="grid grid-cols-4 gap-2 text-xs">
+                            ${['0day', '2day', '2week', '2month'].map((key, i) => `
+                                <button type="button" onclick="selectedCareFilter = selectedCareFilter === '${key}' ? null : '${key}'; render();" class="py-2.5 rounded-xl text-center font-bold transition-all ${selectedCareFilter === key ? 'bg-[#d4a3a3] text-white shadow-md' : 'bg-stone-100 text-stone-700'}">
+                                    ${['0天', '2天', '2週', '2個月'][i]} ${selectedCareFilter === key ? '✕' : ''}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${filtered.length === 0 ? `<div class="text-center py-16 bg-white rounded-3xl"><p class="text-stone-500 text-base">找不到符合條件的舊客紀錄</p></div>` : 
+                        filtered.map(client => {
+                            let totalSpent = client.records.reduce((sum, r) => sum + (Number(r.purchaseAmount) || 0), 0);
+                            let latestRec = client.records[client.records.length - 1] || {};
+                            let age = calculateAge(client.birthday);
+                            let isExpanded = expandedClientId === client.id;
+
+                            return `
+                                <div class="bg-white p-5 rounded-3xl shadow-sm space-y-4">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex items-center space-x-3.5">
+                                            <div class="w-12 h-12 rounded-full bg-rose-50 text-[#d4a3a3] font-bold text-lg flex items-center justify-center">${client.name.charAt(0)}</div>
+                                            <div>
+                                                <h3 class="font-bold text-stone-900 text-lg">${client.name} ${age ? `(${age}歲)` : ''}</h3>
+                                                <span class="text-xs px-2.5 py-0.5 rounded-full border bg-rose-50 text-rose-900 border-rose-200 font-medium">共累積 ${client.records.length} 次紀錄</span>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-xs bg-stone-100 text-stone-700 px-3 py-1 rounded-full font-bold block mb-1">總分: ${latestRec.overallScore || '--'}分</span>
+                                            <span class="text-xs font-bold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-lg">累積消費: $${totalSpent.toLocaleString()}</span>
+                                        </div>
+                                    </div>
+
+                                    ${isExpanded ? `
+                                        <div class="space-y-3 pt-2">
+                                            ${client.records.map((rec, rIdx) => `
+                                                <div class="bg-stone-50 p-4 rounded-2xl space-y-2 text-xs sm:text-sm text-stone-700 border border-stone-200">
+                                                    <div class="flex justify-between items-center pb-2 border-b border-stone-200">
+                                                        <span class="font-bold text-rose-900">第 ${rIdx + 1} 次紀錄 ｜ 日期：${rec.date}</span>
+                                                        <span class="bg-stone-200 px-2 py-0.5 rounded-md font-bold text-stone-800">總分: ${rec.overallScore || '--'}分</span>
+                                                    </div>
+                                                    <div><strong class="text-stone-900">服務項目：</strong> ${rec.serviceType || ''}</div>
+                                                    <div><strong class="text-stone-900">膚質類型：</strong> ${rec.skinTypeChoice || ''}</div>
+                                                    <div><strong class="text-stone-900">想改善問題：</strong> ${(rec.concerns || []).join('、')}</div>
+                                                    <div><strong class="text-stone-900">保養/醫美：</strong> ${(rec.routine || []).join('、')}</div>
+                                                    <div><strong class="text-stone-900">單次消費：</strong> ${rec.purchaseItem || ''} ($${(rec.purchaseAmount || 0).toLocaleString()})</div>
+                                                    ${rec.photos && rec.photos.length > 0 ? `
+                                                        <div class="flex gap-2 pt-1 flex-wrap">
+                                                            ${rec.photos.map(pUrl => `<img src="${pUrl}" class="w-16 h-16 object-cover rounded-lg border border-stone-300 cursor-pointer" onclick="previewImage='${pUrl}'; render();" />`).join('')}
+                                                        </div>
+                                                    ` : ''}
+                                                </div>
+                                            `).join('')}
+                                            <button onclick="expandedClientId=null; render();" class="w-full py-2 bg-stone-100 text-stone-600 rounded-xl font-bold text-xs">收起歷次紀錄 ▲</button>
+                                        </div>
+                                    ` : `
+                                        <div class="bg-stone-50 p-3.5 rounded-2xl flex justify-between items-center text-sm">
+                                            <div>
+                                                <div><strong class="text-stone-900">最近膚質：</strong> ${latestRec.skinTypeChoice || '未填寫'}</div>
+                                                <div><strong class="text-stone-900">最近消費：</strong> ${latestRec.purchaseItem || '無'} ($${(latestRec.purchaseAmount || 0).toLocaleString()})</div>
+                                            </div>
+                                            <button onclick="expandedClientId='${client.id}'; render();" class="text-xs bg-rose-50 text-rose-800 px-3 py-2 rounded-xl font-bold border border-rose-100">查看歷次 (${client.records.length}) ▼</button>
+                                        </div>
+                                    `}
+
+                                    <div class="flex flex-wrap gap-2 text-sm font-medium">
+                                        ${client.phone ? `<a href="tel:${client.phone}" class="px-3.5 py-2 rounded-xl bg-stone-100 text-stone-800">電話: ${client.phone}</a>` : ''}
+                                        ${client.lineId ? `<a href="https://line.me/R/ti/p/~${client.lineId}" target="_blank" class="px-3.5 py-2 rounded-xl bg-rose-50 text-[#d4a3a3]">Line: @{client.lineId}</a>` : ''}
+                                        ${client.ig ? `<a href="https://www.instagram.com/${client.ig.replace('@','')}" target="_blank" class="px-3.5 py-2 rounded-xl bg-pink-50 text-[#d4a3a3]">IG: ${client.ig}</a>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                </div>
+            `;
+        }
+
+        function renderAnalytics() {
+            let filtered = clients.filter(c => c.name.toLowerCase().includes(analyticsSearch.toLowerCase()) || (c.phone && c.phone.includes(analyticsSearch)));
+            return `
+                <div class="space-y-4">
+                    <div class="bg-[#d4a3a3] text-white rounded-3xl p-5 shadow-sm space-y-3">
+                        <h2 class="font-bold text-lg">公司測膚歷史檔案與對比專區</h2>
+                        <p class="text-sm opacity-95">完整保留顧客歷次檢測與相簿成長紀錄</p>
+                        <input type="text" value="${analyticsSearch}" oninput="analyticsSearch=this.value; render();" placeholder="快速搜尋要分析的顧客姓名..." class="w-full bg-white text-stone-800 rounded-2xl px-4 py-3 text-base outline-none placeholder:text-stone-400" />
+                    </div>
+
+                    ${filtered.length === 0 ? `<div class="text-center py-16 bg-white rounded-3xl"><p class="text-stone-500 text-base">找不到符合條件的顧客分析資料</p></div>` : 
+                        filtered.map(client => {
+                            let firstRec = client.records[0] || {};
+                            let latest = client.records[client.records.length - 1] || {};
+                            let totalSpent = client.records.reduce((sum, r) => sum + (Number(r.purchaseAmount) || 0), 0);
+                            let allPhotos = [];
+                            client.records.forEach(r => {
+                                if (r.photos) r.photos.forEach(p => allPhotos.push({ url: p, date: r.date }));
+                            });
+
+                            return `
+                                <div class="bg-white rounded-3xl p-6 shadow-sm space-y-4">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h3 class="font-bold text-stone-900 text-lg">${client.name} (已累積 ${client.records.length} 次紀錄)</h3>
+                                            <p class="text-sm text-stone-600">最近檢測：${latest.date || '無'} ｜ 綜合得分：<strong class="text-stone-900">${latest.overallScore || '--'} 分</strong></p>
+                                        </div>
+                                        <span class="text-xs font-bold text-rose-800 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">總消費: $${totalSpent.toLocaleString()}</span>
+                                    </div>
+
+                                    ${client.records.length >= 2 ? `
+                                        <div class="bg-stone-50 p-4 rounded-2xl">
+                                            <p class="text-center text-xs font-bold text-stone-700 mb-2">9大指標雷達圖：<span class="text-stone-400 mr-2">■ 第1次</span><span class="text-[#d4a3a3]">■ 最新</span></p>
+                                            ${renderRadarSVG(firstRec.scores, latest.scores)}
+                                        </div>
+                                    ` : ''}
+
+                                    <div>
+                                        <p class="text-sm font-bold text-stone-800 mb-2.5">歷次測膚截圖與相簿 (${allPhotos.length} 張)：</p>
+                                        ${allPhotos.length === 0 ? `<p class="text-sm text-stone-400 text-center py-3">尚無上傳相片</p>` : `
+                                            <div class="grid grid-cols-3 gap-2.5">
+                                                ${allPhotos.map(item => `
+                                                    <div class="relative group cursor-pointer" onclick="previewImage='${item.url}'; render();">
+                                                        <img src="${item.url}" class="w-full h-28 object-cover rounded-xl border border-stone-200" />
+                                                        <span class="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-medium">${item.date}</span>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                        `}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                </div>
+            `;
+        }
+
+        render();
+    </script>
 </body>
 </html>
 
